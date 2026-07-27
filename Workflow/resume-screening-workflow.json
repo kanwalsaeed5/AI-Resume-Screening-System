@@ -1,0 +1,821 @@
+{
+  "name": "resume-screening-workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-chat",
+        "options": {
+          "maxTokens": 2000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        64,
+        -496
+      ],
+      "id": "d0c60685-7101-4c84-ac0c-cdb89c512726",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7mhyS7si4mFE3jWa",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert AI Recruitment Assistant.\n\nYour task is to analyze a candidate's resume against the provided job description.\n\nJob Description:\n{{$json.job_description}}\n\nResume:\n{{ $json.resume }}\n\nInstructions:\n\n1. Extract:\n   - Candidate full name\n   - Email address\n   - Phone number\n   - Technical and professional skills\n   - Total years of experience\n   - Highest education\n   - Current location\n   - LinkedIn profile URL (if available)\n   - GitHub profile URL (if available)\n\n2. Compare the resume with the job description.\n\n3. Give an overall match score between 0 and 100.\n\n4. Write the candidate's strengths.\n\n5. Write the candidate's weaknesses.\n\n6. Recommendation rules:\n   - If score >= 80 → \"Shortlist\"\n   - Otherwise → \"Reject\"\n\nReturn ONLY the requested structured output.\nDo not include explanations.\nDo not include markdown.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        48,
+        -352
+      ],
+      "id": "27f80fac-700e-49f9-8330-20117a6f1818",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"candidate_name\": {\n      \"type\": \"string\"\n    },\n    \"email\": {\n      \"type\": \"string\"\n    },\n    \"phone\": {\n      \"type\": \"string\"\n    },\n    \"skills\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"experience_years\": {\n      \"type\": \"number\"\n    },\n    \"education\": {\n      \"type\": \"string\"\n    },\n    \"current_location\": {\n      \"type\": \"string\"\n    },\n    \"linkedin\": {\n      \"type\": \"string\"\n    },\n    \"github\": {\n      \"type\": \"string\"\n    },\n    \"score\": {\n      \"type\": \"number\"\n    },\n    \"strengths\": {\n      \"type\": \"string\"\n    },\n    \"weaknesses\": {\n      \"type\": \"string\"\n    },\n    \"recommendation\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Shortlist\",\n        \"Reject\"\n      ]\n    }\n  },\n  \"required\": [\n    \"candidate_name\",\n    \"email\",\n    \"phone\",\n    \"skills\",\n    \"experience_years\",\n    \"education\",\n    \"current_location\",\n    \"linkedin\",\n    \"github\",\n    \"score\",\n    \"strengths\",\n    \"weaknesses\",\n    \"recommendation\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        -496
+      ],
+      "id": "77acbd1b-22a1-4252-8d93-583b06431c15",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "230d9f29-7231-45ac-bdeb-660325133c8a",
+              "name": "job_description",
+              "value": "We are looking for an AI Automation Engineer.\n\nRequirements:\n\n- Python\n- n8n\n- OpenAI\n- LangChain\n- REST APIs\n- SQL\n- Docker\n- Git\n- Communication Skills\n- Problem Solving\n\nExperience:\n1-3 years\n\nResponsibilities:\nBuild AI workflows\nIntegrate APIs\nDevelop AI Agents",
+              "type": "string"
+            },
+            {
+              "id": "4f01b896-c31d-45f9-842b-f11e49b7281c",
+              "name": "resume",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -560
+      ],
+      "id": "1ee2cd76-ff0d-46c3-a04f-f164e04d2e2c",
+      "name": "Job description field"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "=Upload_Resume",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -320,
+        -352
+      ],
+      "id": "fa430a50-9193-49b8-83c1-a4f39ada4019",
+      "name": "Extract from PDF"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8",
+          "mode": "list",
+          "cachedResultName": "Candidate CV Selection",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 5826009,
+          "mode": "list",
+          "cachedResultName": "All candidates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit#gid=5826009"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=Email",
+              "lookupValue": "={{ $json.output.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        -352
+      ],
+      "id": "59d263ee-f98d-447e-bd06-b9b473858b0d",
+      "name": "Check duplicate",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yRIPJJDGpkQPlz9C",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "097bc335-8cce-42d5-8c0d-c2894b11a56c",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        -528
+      ],
+      "id": "bb5b87d1-2bef-4a68-9795-897c30a87082",
+      "name": "If email already exists"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "87561e97-6988-4207-91fb-6ad6269270ec",
+              "name": "Status",
+              "value": "Already reviewed",
+              "type": "string"
+            },
+            {
+              "id": "9c3944ba-88bf-4922-a717-dac4aa0948ca",
+              "name": "Message",
+              "value": "This candidate has already been reviewed.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        -576
+      ],
+      "id": "bfbaf8e1-b88c-412b-ab4e-5354eedc2984",
+      "name": "Candidate already exists"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "030be9b3-4b47-4ace-9b2e-2c377c62dd9b",
+              "leftValue": "={{ $('Basic LLM Chain').first().json.output.score }}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        768,
+        -352
+      ],
+      "id": "3d437e1c-bfd7-43cf-bbc7-315eb3fcbc59",
+      "name": "Check score > 80"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8",
+          "mode": "list",
+          "cachedResultName": "Candidate CV Selection",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Shortlisted",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Basic LLM Chain').item.json.output.candidate_name }}",
+            "Score": "={{ $('Basic LLM Chain').item.json.output.score }}",
+            "Strengthes": "={{ $('Basic LLM Chain').item.json.output.strengths }}",
+            "Weaknesses": "={{ $('Basic LLM Chain').item.json.output.weaknesses }}",
+            "Recommendation": "={{ $('Basic LLM Chain').item.json.output.recommendation }}",
+            "Email": "={{ $('Basic LLM Chain').item.json.output.email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Strengthes",
+              "displayName": "Strengthes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Weaknesses",
+              "displayName": "Weaknesses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommendation",
+              "displayName": "Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -480
+      ],
+      "id": "645712fc-95c3-49c0-aab0-4994ac1beb0f",
+      "name": "Append Shortlisted candidate",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yRIPJJDGpkQPlz9C",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8",
+          "mode": "list",
+          "cachedResultName": "Candidate CV Selection",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 39079954,
+          "mode": "list",
+          "cachedResultName": "Rejected",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit#gid=39079954"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Basic LLM Chain').item.json.output.candidate_name }}",
+            "Score": "={{ $('Basic LLM Chain').item.json.output.score }}",
+            "Weaknesses": "={{ $('Basic LLM Chain').item.json.output.weaknesses }}",
+            "Strengthes": "={{ $('Basic LLM Chain').item.json.output.strengths }}",
+            "Recommendation": "={{ $('Basic LLM Chain').item.json.output.recommendation }}",
+            "Email": "={{ $('Basic LLM Chain').item.json.output.email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Strengthes",
+              "displayName": "Strengthes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Weaknesses",
+              "displayName": "Weaknesses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommendation",
+              "displayName": "Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -240
+      ],
+      "id": "b6fed9ac-954b-4cad-a9a6-97b308b1aa7b",
+      "name": "Append rejected candidate",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yRIPJJDGpkQPlz9C",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Basic LLM Chain').item.json.output.email }}",
+        "subject": "Congratulations! You've Been Shortlisted for an Interview",
+        "emailType": "text",
+        "message": "=Dear {{ $('Basic LLM Chain').item.json.output.candidate_name }},\n\nCongratulations!\n\nAfter reviewing your resume, we are pleased to inform you that you have been **shortlisted for the interview stage** for the **AI Automation Engineer** position.\n\nYour profile demonstrates strong potential, and we would like to discuss your experience and technical skills in more detail.\n\n### Interview Topics\n\nDuring the interview, we may discuss:\n\n* Python programming\n* AI Automation & Workflow Design\n* n8n\n* APIs & Integrations\n* Large Language Models (LLMs)\n* Prompt Engineering\n* LangChain (basic understanding)\n* SQL & Databases\n* Problem-solving and real-world automation scenarios\n\n### Interview Availability\n\nPlease reply to this email with:\n\n1. Your preferred interview date.\n2. Your preferred time (including your time zone).\n3. Whether you are available for an online interview via Google Meet or Microsoft Teams.\n\nOnce we receive your availability, we will send you the interview invitation along with the meeting details.\n\nIf you have any questions before the interview, please feel free to let us know.\n\nWe look forward to speaking with you and wish you the best of luck!\n\nKind regards,\n\n**Recruitment Team**\nMerchantStack\nkanwalsaeed99@gmail.com\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -480
+      ],
+      "id": "590bf7de-5910-4a1f-a37e-5cf707ad5ad4",
+      "name": "Send Interview email",
+      "webhookId": "b2033835-9848-493b-bae3-9814b5014c74",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pZ6UyAqzpwoVoCjw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Basic LLM Chain').item.json.output.email }}",
+        "subject": "=Update on Your Application",
+        "emailType": "text",
+        "message": "=Dear {{ $('Basic LLM Chain').item.json.output.candidate_name }},\n\nThank you for taking the time to apply for the **AI Automation Engineer** position and for your interest in joining our team.\n\nWe appreciate the opportunity to review your resume and learn about your background and experience.\n\nAfter careful consideration, we have decided to move forward with other candidates whose qualifications more closely match the requirements of this role at this time.\n\nThis decision does not diminish your skills or potential, and we encourage you to apply for future opportunities that align with your experience. We will also keep your resume on file and may contact you if a suitable position becomes available.\n\nWe sincerely appreciate your interest in our company and the time you invested in the application process.\n\nWe wish you every success in your career and future endeavors.\n\nKind regards,\n\n**Recruitment Team**\nMerchantStack\nkanwalsaeed99@gmail.com\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1232,
+        -240
+      ],
+      "id": "7f33f1c0-76b9-49be-a05a-81e5c4cc5f60",
+      "name": "Send rejected email",
+      "webhookId": "069fee7f-1b8f-4a1a-be8a-dbf8247eef31",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pZ6UyAqzpwoVoCjw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8",
+          "mode": "list",
+          "cachedResultName": "Candidate CV Selection",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 5826009,
+          "mode": "list",
+          "cachedResultName": "All candidates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TTQDpd5sUAb8Id5AUKiC3TvxbPbiE5eiVV9dzbULne8/edit#gid=5826009"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Basic LLM Chain').item.json.output.candidate_name }}",
+            "Email": "={{ $('Basic LLM Chain').item.json.output.email }}",
+            "Score": "={{ $('Basic LLM Chain').item.json.output.score }}",
+            "Strengthes": "={{ $('Basic LLM Chain').item.json.output.strengths }}",
+            "Weaknesses": "={{ $('Basic LLM Chain').item.json.output.weaknesses }}",
+            "Recommendation": "={{ $('Basic LLM Chain').item.json.output.recommendation }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Strengthes",
+              "displayName": "Strengthes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Weaknesses",
+              "displayName": "Weaknesses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommendation",
+              "displayName": "Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1504,
+        -384
+      ],
+      "id": "1ef9cb2e-ba51-43fb-a7f2-5675c16c2343",
+      "name": "Append all candidates",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yRIPJJDGpkQPlz9C",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "AI Automation Engineer Application Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "LinkedIn URL"
+            },
+            {
+              "fieldLabel": "Upload Resume",
+              "fieldType": "file",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -352,
+        -560
+      ],
+      "id": "8edafa5d-90cf-420f-8ba8-5f2007fb4544",
+      "name": "On form submission",
+      "webhookId": "11d1a489-53f4-48ee-99bc-569a867ec95e"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Check duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job description field": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from PDF": {
+      "main": [
+        [
+          {
+            "node": "Job description field",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check duplicate": {
+      "main": [
+        [
+          {
+            "node": "If email already exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If email already exists": {
+      "main": [
+        [
+          {
+            "node": "Candidate already exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check score > 80",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check score > 80": {
+      "main": [
+        [
+          {
+            "node": "Append Shortlisted candidate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append rejected candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Shortlisted candidate": {
+      "main": [
+        [
+          {
+            "node": "Send Interview email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append rejected candidate": {
+      "main": [
+        [
+          {
+            "node": "Send rejected email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Interview email": {
+      "main": [
+        [
+          {
+            "node": "Append all candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send rejected email": {
+      "main": [
+        [
+          {
+            "node": "Append all candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c2209c12-2ece-4f6e-81fe-1a851545b292",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ac994ac48d84860c213c07a9ad4219c44be6a65d88bd6ea48e3c2bc94c515641"
+  },
+  "nodeGroups": [],
+  "id": "SxRA3sZWDSpFhbp8",
+  "tags": []
+}
